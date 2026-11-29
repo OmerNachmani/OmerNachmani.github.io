@@ -48,6 +48,7 @@ def page(title: str, description: str, route: str, body: str, active: str, index
         ("Research", "/research/", "research"),
         ("Projects", "/projects/", "projects"),
         ("Writeups", "/writeups/", "writeups"),
+        ("Services", "/services/", "services"),
         ("About", "/about.html", "about"),
     ]
     navigation = "\n        ".join(
@@ -197,6 +198,7 @@ def build() -> dict[str, str]:
         ("index.html", "/", "home", "home", "Electrical Engineer & Independent Security Researcher", "Omer Nachmani's portfolio: electrical engineering, embedded systems, RTL design, RISC-V power side-channel research, and technical writeups."),
         ("research/index.html", "/research/", "research", "research", "Research", "Ongoing hardware security research by Omer Nachmani, including power side-channel attacks on a RISC-V processor implemented on FPGA."),
         ("projects/index.html", "/projects/", "projects", "projects", "Projects", "Engineering and security projects by Omer Nachmani across embedded systems, microcontrollers, timing side channels, and developer tools."),
+        ("services/index.html", "/services/", "services", "services", "Services", "Independent security research and engineering services by Omer Nachmani: security validation, firmware and embedded security research, and custom research infrastructure."),
         ("about.html", "/about.html", "about", "about", "About", "Omer Nachmani — electrical engineer with experience in Intel system validation, Wi-Fi firmware and driver debugging, embedded systems, and independent security research."),
         ("research/riscv-side-channel.html", "/research/riscv-side-channel.html", "riscv-side-channel", "research", "Power side-channel attack on RISC-V", "A project overview of software AES-128 on PicoRV32, the CW305 and Husky platform, baseline key recovery, and hardware countermeasure research."),
         ("projects/timing-side-channel.html", "/projects/timing-side-channel.html", "timing-side-channel", "projects", "A timing side-channel demonstration", "SimpleTimingSCA: an educational Arduino and Python demonstration of timing leakage from an early-exit PIN comparison."),
