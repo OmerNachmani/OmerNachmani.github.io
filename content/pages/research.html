@@ -1,17 +1,17 @@
     <header class="page-intro">
       <h1>Research</h1>
-      <p class="lead">Ongoing work in hardware security and physical side-channel attacks.</p>
+      <p class="lead">Ongoing work in hardware security, power leakage, and processor countermeasures.</p>
     </header>
     <section aria-labelledby="research-platform-title">
       <div class="section-heading"><h2 id="research-platform-title">Research platform</h2></div>
       <article class="research-feature">
         <div class="row-meta"><p class="eyebrow">Hardware security</p><p class="status">Ongoing research</p></div>
         <div class="row-main">
-          <h3><a href="/research/riscv-side-channel.html">Power side-channel attack on RISC-V</a></h3>
-          <p>A B.Sc. final project examining leakage from software AES-128 on a RISC-V PicoRV32 processor implemented on FPGA. Developed RTL integration and established a baseline for hardware countermeasure experiments.</p>
-          <p>The baseline recovered all 16 key bytes in two sessions, with independent ciphertext correctness checks. The next stage is to compare hardware protections and their implementation costs.</p>
-          <p class="entry-topics">PicoRV32 · CW305 · ChipWhisperer Husky · RTL</p>
-          <p><a href="/research/riscv-side-channel.html">Read the project overview</a></p>
+          <h3><a href="/research/riscv-side-channel.html">RISC-V power side-channel research</a></h3>
+          <p>Our Shenkar B.Sc. project studies power leakage and hardware countermeasures for software AES-128. We qualified six FPGA builds in simulation and on the ChipWhisperer CW305, from the PicoRV32 scalar baseline through masked AES on CVE2 with TinyRVV.</p>
+          <p>The first CVE2/TinyRVV measurement session verified five of ten full-key recovery trials across two synthetic keys. A second session and the paired hardware isolation measurement are pending.</p>
+          <p class="entry-topics">PicoRV32 · CVE2 · TinyRVV · CW305 · ChipWhisperer Husky</p>
+          <p><a href="/research/riscv-side-channel.html#measurements">See the December measurement results</a></p>
         </div>
       </article>
     </section>

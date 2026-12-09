@@ -4,13 +4,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Power side-channel attack on RISC-V | Omer Nachmani</title>
-  <meta name="description" content="A project overview of software AES-128 on PicoRV32, the CW305 and Husky platform, baseline key recovery, and hardware countermeasure research.">
+  <title>RISC-V power side-channel research | Omer Nachmani</title>
+  <meta name="description" content="FPGA measurements of software AES-128 on PicoRV32, CVE2, and TinyRVV, including results from unmasked and masked configurations.">
   <meta name="color-scheme" content="light">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://omernachmani.github.io/research/riscv-side-channel.html">
-  <meta property="og:title" content="Power side-channel attack on RISC-V | Omer Nachmani">
-  <meta property="og:description" content="A project overview of software AES-128 on PicoRV32, the CW305 and Husky platform, baseline key recovery, and hardware countermeasure research.">
+  <meta property="og:title" content="RISC-V power side-channel research | Omer Nachmani">
+  <meta property="og:description" content="FPGA measurements of software AES-128 on PicoRV32, CVE2, and TinyRVV, including results from unmasked and masked configurations.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://omernachmani.github.io/research/riscv-side-channel.html">
   <link rel="stylesheet" href="/assets/css/main.css?v=61ad67e0745b">
@@ -25,26 +25,27 @@
         <a href="/research/" aria-current="page">Research</a>
         <a href="/projects/">Projects</a>
         <a href="/writeups/">Writeups</a>
+        <a href="/services/">Services</a>
         <a href="/about.html">About</a></nav>
     </div>
   </header>
   <main class="container" id="main" tabindex="-1">
-    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/research/">Research</a><span aria-hidden="true"> / </span><span>RISC-V side-channel attack</span></nav>
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/research/">Research</a><span aria-hidden="true"> / </span><span>RISC-V power side channels</span></nav>
     <header class="article-header">
       <p class="eyebrow">Hardware security · Project overview</p>
-      <h1>Power side-channel attack on RISC-V</h1>
-      <p class="lead">Studying power leakage and physical key recovery on software AES-128 running on a RISC-V processor implemented on FPGA.</p>
-      <p class="entry-meta">Omer Nachmani · B.Sc. final project · Ongoing research</p>
+      <h1>RISC-V power side-channel research</h1>
+      <p class="lead">Measuring power leakage from software AES-128 on FPGA and evaluating countermeasures on a RISC-V vector extension.</p>
+      <p class="entry-meta">Omer Nachmani · Shenkar B.Sc. team project · Ongoing research</p>
     </header>
     <div class="article-layout">
       <article class="prose">
         <section id="overview">
           <h2>Overview</h2>
-          <p>This B.Sc. final project investigates power side-channel attacks against software AES-128 executed on a PicoRV32 RISC-V processor running on a ChipWhisperer CW305 Artix-7 FPGA. Because encryption runs as unoptimized C firmware on the CPU rather than in a dedicated hardware core, the measured power trace captures instruction execution, memory accesses, and surrounding SoC activity.</p>
-          <p>The platform integrates PicoRV32 (<code>RV32IM</code> with hardware multiplication enabled) with a 32 KiB unified byte-writable BRAM holding program code, data, and host plaintext/ciphertext mailboxes, a memory-mapped hardware trigger and completion unit at <code>0xFF000000</code>, and a custom <code>RSCV</code> USB register bank with build-identity checks before every capture session.</p>
+          <p>Our team started with software AES-128 on a PicoRV32 RISC-V processor, then moved to CVE2 with the TinyRVV vector extension to evaluate vector workloads and hardware countermeasures. Both platforms run on a ChipWhisperer CW305 Artix-7 FPGA, with a ChipWhisperer Husky capturing power traces as the processor executes the firmware.</p>
+          <p>The PicoRV32 reference integrates <code>RV32IM</code> with hardware multiplication enabled, a 32 KiB unified byte-writable BRAM holding program code, data, and host plaintext/ciphertext mailboxes, a memory-mapped hardware trigger and completion unit at <code>0xFF000000</code>, and a custom <code>RSCV</code> USB register bank with build-identity checks before every capture session.</p>
         </section>
         <section id="platform">
-          <h2>Experimental platform</h2>
+          <h2>PicoRV32 measurement platform</h2>
           <table>
             <caption>Components and measurement configuration of the research platform</caption>
             <thead><tr><th scope="col">Component</th><th scope="col">Implementation</th></tr></thead>
@@ -59,28 +60,42 @@
           <p>Before physical acquisition, the SoC and register path were verified in simulation against four OpenSSL AES known-answer vectors and 78 register-protocol checks, followed by timing-clean routed bitstreams and four hardware bring-up checkpoints on the CW305 confirming cycle-exact execution and trigger timing.</p>
         </section>
         <section id="baseline">
-          <h2>Baseline attack results</h2>
+          <h2>PicoRV32 baseline results</h2>
           <p>Two independent physical acquisition sessions of 1,024 traces each were captured on the CW305 using disjoint balanced plaintext schedules, with a full USB reset and bitstream reprogramming between sessions. Attack traces targeted the 1,865-cycle first-round SubBytes window (7,460 ADC samples at 40 MS/s) with no trace alignment or preprocessing.</p>
           <p>First-round Correlation Power Analysis (CPA) using the Hamming-weight S-Box leakage model <code>HW(SBox(plaintext[i] XOR key[i]))</code> recovered all <strong>16/16 AES-128 key bytes</strong> in both sessions, reaching full-key recovery at <strong>96 traces</strong> (winning <code>|r|</code> between 0.56 and 0.66 versus runner-up values near 0.18, with 16/16 agreement across disjoint 512-trace halves).</p>
           <p>Peak correlation points occurred evenly spaced by <strong>436 ADC samples (109 target cycles)</strong> at identical positions across both sessions, directly matching the 16 byte-wise S-Box table lookups in software. Independent validation confirmed <strong>1,024/1,024</strong> ciphertext reproductions per session and <strong>16/16</strong> additional held-out ciphertexts reproduced using only the recovered key.</p>
         </section>
         <section id="next-stage">
-          <h2>Hardware countermeasures</h2>
-          <p class="entry-status">To be continued…</p>
-          <p>The current stage evaluates hardware protection architectures integrated into the RISC-V processor to defend software AES-128 against power side-channel attacks. Candidate directions under assessment include dummy execution and controlled power-noise hiding, randomized pipeline or memory timing delays, share-aware shadow register storage and operand masking, temporal shuffling, and custom RISC-V or vector extensions.</p>
-          <p>Selected prototypes will be evaluated against matched controls to compare leakage reduction and recovery effort against execution time and FPGA resource cost.</p>
+          <h2>CVE2 and TinyRVV</h2>
+          <p>We verified all six selected configurations with AES known-answer tests in simulation and on the CW305. The CVE2 baseline runs scalar table AES on a core equipped with TinyRVV. Two unmasked builds use vector instructions for AddRoundKey and for several AES round operations, respectively.</p>
+          <p>The two masked builds run the same AES firmware with share-transition isolation disabled or enabled in hardware. Running the same workload on both builds lets us study the cost and leakage associated with that hardware change.</p>
+        </section>
+        <section id="measurements">
+          <h2>December measurement results</h2>
+          <p>By <time datetime="2026-12-09">9 December 2026</time>, the first CVE2/TinyRVV measurement session had collected 43,008 power traces for key recovery and 2,048 for leakage screening. Each of the five configurations ran with the same two synthetic test keys on one board. Full-key candidates were recorded before independent checks against 16 held-out ciphertexts per trial.</p>
+          <table>
+            <caption>Verified full-key recovery in five of ten trials</caption>
+            <thead><tr><th scope="col">AES configuration</th><th scope="col">Verified keys</th><th scope="col">Trace limit per key</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">CVE2 scalar table AES</th><td>2 of 2</td><td>1,024</td></tr>
+              <tr><th scope="row">Unmasked TinyRVV with vector AddRoundKey</th><td>2 of 2</td><td>2,048</td></tr>
+              <tr><th scope="row">Unmasked TinyRVV with vector state rounds</th><td>1 of 2</td><td>2,048</td></tr>
+              <tr><th scope="row">Masked TinyRVV, isolation off</th><td>0 of 2</td><td>8,192</td></tr>
+              <tr><th scope="row">Masked TinyRVV, isolation on</th><td>0 of 2</td><td>8,192</td></tr>
+            </tbody>
+          </table>
+          <p>The AddRoundKey build’s verified recoveries used leakage from scalar SubBytes. The second vector state-round key remained unverified, with 15 of 16 key bytes ranked first at the trace limit.</p>
+          <p>The separate leakage screen recorded first-order threshold crossings with isolation enabled. The effect of isolation remains unresolved. A second measurement session and a paired test of share-transition leakage are pending.</p>
         </section>
         <section id="writeup">
           <h2>Technical writeups</h2>
           <p>The baseline methodology and results are documented in <a href="/writeups/riscv-soft-core-power-side-channel.html">Power side-channel key recovery on a RISC-V soft-core</a>. The measurement platform and bring-up are covered in <a href="/writeups/picorv32-soc-cw305-bringup.html">Bringing up the PicoRV32 SoC on the ChipWhisperer CW305</a>, and the evidence pipeline in <a href="/writeups/reproducible-sca-capture-pipeline.html">A reproducible capture and full-key CPA pipeline</a>.</p>
-          <p class="entry-status">To be continued…</p>
-          <p>Countermeasure evaluations will be documented as the study develops.</p>
-          <p>Related planned work: <a href="/writeups/fault-injection-and-side-channel-studies.html">Fault injection and side-channel studies</a>.</p>
+          <p>Related planned work includes <a href="/writeups/fault-injection-and-side-channel-studies.html">fault injection and side-channel studies</a>.</p>
         </section>
       </article>
       <aside class="toc" aria-labelledby="contents-title">
         <h2 id="contents-title">On this page</h2>
-        <nav aria-label="Article contents"><ol><li><a href="#overview">Overview</a></li><li><a href="#platform">Experimental platform</a></li><li><a href="#baseline">Baseline attack results</a></li><li><a href="#next-stage">Hardware countermeasures</a></li><li><a href="#writeup">Technical writeups</a></li></ol></nav>
+        <nav aria-label="Article contents"><ol><li><a href="#overview">Overview</a></li><li><a href="#platform">PicoRV32 measurement platform</a></li><li><a href="#baseline">PicoRV32 baseline results</a></li><li><a href="#next-stage">CVE2 and TinyRVV</a></li><li><a href="#measurements">December measurement results</a></li><li><a href="#writeup">Technical writeups</a></li></ol></nav>
       </aside>
     </div>
   </main>
